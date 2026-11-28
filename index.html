@@ -96,9 +96,11 @@ footer.site{max-width:1100px;margin:0 auto;padding:8px 16px 40px;font-size:.78re
     <div class="actions">
       <button type="button" class="btn primary" id="dl">画像を保存（PNG）</button>
       <button type="button" class="btn" id="share" hidden>共有する</button>
+      <button type="button" class="btn" id="copy" hidden>画像をコピー</button>
       <button type="button" class="btn" id="x">Xの投稿画面を開く</button>
     </div>
-    <div class="small-note">Xの投稿画面では、画像は自動で添付されません。保存した画像を添付して投稿してください。</div>
+    <div class="small-note">「Xの投稿画面を開く」だけでは、画像は添付されません。PCでは「画像をコピー」→「Xの投稿画面を開く」→投稿欄に貼り付け（Ctrl+V / ⌘V）、スマホでは「共有する」からXを選ぶと簡単です。どちらも使えない場合は、「画像を保存」で保存した画像を添付してください。</div>
+    <div class="small-note" id="status" role="status" aria-live="polite" style="margin-top:6px;font-weight:700"></div>
     <div class="actions">
       <button type="button" class="btn small" id="sample">入力例を入れる</button>
       <button type="button" class="btn small" id="reset">入力をリセット</button>
@@ -347,10 +349,25 @@ function bindStaticInputs(){
     }catch(e){ /* キャンセル時など */ }
   });
 
+  // 画像をクリップボードへ（Xの投稿欄に貼り付けて添付する用）
+  $("#copy").addEventListener("click", async ()=>{
+    const status = $("#status");
+    try{
+      const blobPromise = (async()=>{ await currentRender(); return canvasBlob(); })();
+      await navigator.clipboard.write([ new ClipboardItem({ "image/png": blobPromise }) ]);
+      status.textContent = "画像をコピーしました。Xの投稿欄で貼り付けてください（Ctrl+V / ⌘V、スマホは長押し）。";
+    }catch(e){
+      status.textContent = "コピーできませんでした。「画像を保存」で保存し、投稿時に添付してください。";
+    }
+  });
+
   $("#x").addEventListener("click",()=>{
     const text = tagList().join(" ");
     window.open("https://x.com/intent/post?text="+encodeURIComponent(text),"_blank","noopener");
   });
+
+  // 画像のコピーに対応するブラウザだけボタンを出す
+  if(navigator.clipboard && typeof window.ClipboardItem === "function") $("#copy").hidden = false;
 
   // 共有（画像付き）に対応する端末だけボタンを出す
   try{
