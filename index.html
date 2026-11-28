@@ -558,7 +558,7 @@ function paintHeaderBig(c, n){
   c.fillStyle = "#3d7060"; c.fillRect(0,190,W,10);
   branch(c, 790, 128);
   c.textBaseline = "alphabetic"; c.textAlign = "left";
-  c.fillStyle = C.pale; setFont(c,32,700); c.fillText("政治に関心がある人の", M+4, 78);
+  c.fillStyle = C.pale; setFont(c,32,700); c.fillText("主権者", M+4, 78);
   c.fillStyle = "#fff"; setFont(c,72,800); c.fillText("自己紹介シート", M, 158);
   if(n>1){
     c.textBaseline = "middle"; c.textAlign = "right";
@@ -569,7 +569,7 @@ function paintHeaderSlim(c, idx, n){
   c.fillStyle = C.green; c.fillRect(0,0,W,86);
   c.fillStyle = "#3d7060"; c.fillRect(0,86,W,10);
   c.textBaseline = "middle"; c.textAlign = "left";
-  c.fillStyle = "#fff"; setFont(c,34,800); c.fillText("政治に関心がある人の自己紹介シート", M, 44);
+  c.fillStyle = "#fff"; setFont(c,34,800); c.fillText("主権者自己紹介シート", M, 44);
   c.textAlign = "right"; c.fillStyle = C.pale; setFont(c,34,800); c.fillText(`${idx+1}/${n}`, W-M, 44);
 }
 
@@ -779,7 +779,7 @@ function paintPage(c, page, idx, n){
 
 /* フォントの読み込みを待ってから描く */
 function allText(){
-  let s = "政治に関心がある人の自己紹介シート表示名その他：0123456789/#" + st.name + st.hitokoto + st.tags;
+  let s = "主権者自己紹介シート表示名その他：0123456789/#" + st.name + st.hitokoto + st.tags;
   for(const sec of MODEL){
     s += sec.title;
     for(const r of sec.rows){ s += (r.label||"") + r.opts.join(""); }
