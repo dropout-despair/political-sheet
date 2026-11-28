@@ -31,7 +31,7 @@ fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;
 legend{font-weight:800;color:var(--green);padding:0 8px;font-size:1.05rem}
 .hint{font-size:.8rem;color:var(--muted);font-weight:400;margin-left:6px}
 label.field{display:block;font-size:.88rem;font-weight:700;margin:10px 0 4px}
-input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c9d2c4;border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #c9d2c4;border-radius:10px;background:#fff;color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 .count{font-size:.75rem;color:var(--muted);text-align:right}
 .rowlabel{font-size:.85rem;font-weight:700;color:var(--leaf);margin:12px 0 6px}
@@ -39,7 +39,7 @@ textarea{min-height:84px;resize:vertical}
 .chip{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:999px;border:1.5px solid #c9d2c4;background:#fff;color:var(--ink);cursor:pointer;
   transition:border-color .1s,background .1s}
 .chip[aria-pressed=true]{border:2.5px solid var(--pen);background:#fff4f0;font-weight:700;padding:7.5px 13.5px}
-.chip:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fb3e6;outline-offset:2px}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #8fb3e6;outline-offset:2px}
 .other{margin-top:8px}
 .avatar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .btn{font:inherit;font-size:.92rem;font-weight:700;padding:10px 16px;border-radius:12px;border:1.5px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
@@ -47,9 +47,15 @@ textarea{min-height:84px;resize:vertical}
 .btn.small{padding:6px 12px;font-size:.82rem}
 .btn[hidden]{display:none}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.toggle{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:8px 0}
 .preview h2{font-size:1rem;margin:0 0 8px;color:var(--green)}
-canvas#out{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ctl{display:grid;gap:8px;margin:8px 0 12px}
+.toggle{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.splitrow{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.splitrow select{width:auto;padding:6px 10px}
+figure.page{margin:0 0 14px}
+figure.page canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
+figure.page figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.85rem;color:var(--muted);gap:8px}
+.pbtns{display:flex;gap:6px}
 .small-note{font-size:.78rem;color:var(--muted)}
 footer.site{max-width:1100px;margin:0 auto;padding:8px 16px 40px;font-size:.78rem;color:var(--muted)}
 </style>
@@ -84,22 +90,33 @@ footer.site{max-width:1100px;margin:0 auto;padding:8px 16px 40px;font-size:.78re
     <div id="model-form"></div>
 
     <fieldset>
-      <legend>ハッシュタグ<span class="hint">画像の下に表示。空白で区切ります</span></legend>
+      <legend>ハッシュタグ<span class="hint">最後の画像の下に表示。空白で区切ります</span></legend>
       <input type="text" id="tags" maxlength="160">
     </fieldset>
   </section>
 
   <aside class="preview" aria-label="プレビュー">
     <h2>プレビュー</h2>
-    <label class="toggle"><input type="checkbox" id="showUnsel"> 選ばなかった項目も画像に載せる</label>
-    <canvas id="out" width="1200" height="800" role="img" aria-label="自己紹介シートのプレビュー"></canvas>
+    <div class="ctl">
+      <label class="toggle"><input type="checkbox" id="showUnsel"> 選ばなかった項目も画像に載せる</label>
+      <div class="splitrow">
+        <label for="split">画像の分け方</label>
+        <select id="split">
+          <option value="auto">自動で分ける（縦横比4:5くらい）</option>
+          <option value="square">自動で分ける（正方形に近く、枚数は多め）</option>
+          <option value="none">分けない（1枚にまとめる）</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="pages"></div>
+
     <div class="actions">
       <button type="button" class="btn primary" id="dl">画像を保存（PNG）</button>
       <button type="button" class="btn" id="share" hidden>共有する</button>
-      <button type="button" class="btn" id="copy" hidden>画像をコピー</button>
       <button type="button" class="btn" id="x">Xの投稿画面を開く</button>
     </div>
-    <div class="small-note">「Xの投稿画面を開く」だけでは、画像は添付されません。PCでは「画像をコピー」→「Xの投稿画面を開く」→投稿欄に貼り付け（Ctrl+V / ⌘V）、スマホでは「共有する」からXを選ぶと簡単です。どちらも使えない場合は、「画像を保存」で保存した画像を添付してください。</div>
+    <div class="small-note">「Xの投稿画面を開く」だけでは、画像は添付されません。複数枚のときは、PCでは「すべて保存」してから、投稿画面で保存した画像をまとめて選んで添付するのが簡単です。1枚ずつ貼り付ける場合は、各画像の「コピー」を使い、投稿欄で貼り付けます（Ctrl+V / ⌘V）。スマホでは「共有する」からXを選ぶと、全枚をまとめて渡せます（Xアプリは最新版にしてください）。</div>
     <div class="small-note" id="status" role="status" aria-live="polite" style="margin-top:6px;font-weight:700"></div>
     <div class="actions">
       <button type="button" class="btn small" id="sample">入力例を入れる</button>
@@ -168,9 +185,10 @@ const MODEL = [
 
 const DEFAULT_TAGS = "#政治に関心がある人と繋がりたい #主権者自己紹介シート #平和を願う人と繋がりたい";
 const STORE_KEY = "shuken-sheet-v2";
+const MAX_PAGES = 20;     // Xの1投稿あたりの添付上限（2026年11月に4枚→20枚）
 
 function freshState(){
-  return { name:"", hitokoto:"", tags:DEFAULT_TAGS, showUnsel:false, sel:{}, other:{}, texts:{} };
+  return { name:"", hitokoto:"", tags:DEFAULT_TAGS, showUnsel:false, split:"auto", sel:{}, other:{}, texts:{} };
 }
 let st = freshState();
 let avatarImg = null;
@@ -188,6 +206,7 @@ function load(){
     for(const k of ["sel","other","texts"]){
       if(!st[k] || typeof st[k] !== "object") st[k] = {};
     }
+    if(!["auto","square","none"].includes(st.split)) st.split = "auto";
   }catch(e){}
 }
 
@@ -280,7 +299,63 @@ function syncStaticInputs(){
   $("#hitokoto").value = st.hitokoto;
   $("#tags").value = st.tags;
   $("#showUnsel").checked = !!st.showUnsel;
+  $("#split").value = st.split;
   $("#hitokoto-n").textContent = st.hitokoto.length;
+}
+
+/* ===== 出力（複数枚） ===== */
+const pagesHost = $("#pages");
+const figs = [];   // {fig, cv, cap, bSave, bCopy}
+const canCopy = !!(navigator.clipboard && typeof window.ClipboardItem === "function");
+
+function setStatus(t){ $("#status").textContent = t || ""; }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function pageFileName(i,n){ return n>1 ? `shuken-jikoshokai-${i+1}.png` : "shuken-jikoshokai.png"; }
+function canvasBlob(cv){
+  return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error("toBlob failed")),"image/png"));
+}
+function downloadBlob(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+function makeFig(i){
+  const cv = el("canvas",{width:"1200",height:"800",role:"img"});
+  const cap = el("span");
+  const bSave = el("button",{type:"button",class:"btn small",text:"保存"});
+  const bCopy = el("button",{type:"button",class:"btn small",text:"コピー"});
+  if(!canCopy) bCopy.hidden = true;
+  const bar = el("span",{class:"pbtns"}); bar.append(bSave,bCopy);
+  const fc = el("figcaption"); fc.append(cap,bar);
+  const fig = el("figure",{class:"page"}); fig.append(cv,fc);
+
+  bSave.addEventListener("click", async ()=>{
+    await currentRender();
+    downloadBlob(await canvasBlob(cv), pageFileName(i, figs.length));
+  });
+  bCopy.addEventListener("click", async ()=>{
+    try{
+      const p = (async()=>{ await currentRender(); return canvasBlob(cv); })();
+      await navigator.clipboard.write([ new ClipboardItem({ "image/png": p }) ]);
+      setStatus(`${figs.length>1 ? (i+1)+"枚目の" : ""}画像をコピーしました。Xの投稿欄で貼り付けてください（Ctrl+V / ⌘V、スマホは長押し）。`);
+    }catch(e){
+      setStatus("コピーできませんでした。「保存」で保存し、投稿時に添付してください。");
+    }
+  });
+  return { fig, cv, cap, bSave, bCopy };
+}
+
+function ensurePages(n){
+  while(figs.length < n){ const o = makeFig(figs.length); figs.push(o); pagesHost.append(o.fig); }
+  while(figs.length > n){ figs.pop().fig.remove(); }
+  figs.forEach((o,i)=>{
+    o.cap.textContent = n>1 ? `${i+1}/${n}枚目` : "";
+    o.cv.setAttribute("aria-label", n>1 ? `自己紹介シート ${i+1}/${n}枚目` : "自己紹介シート");
+  });
+  $("#dl").textContent = n>1 ? `すべて保存（${n}枚）` : "画像を保存（PNG）";
 }
 
 function bindStaticInputs(){
@@ -288,6 +363,7 @@ function bindStaticInputs(){
   $("#hitokoto").addEventListener("input",e=>{ st.hitokoto=e.target.value; $("#hitokoto-n").textContent=st.hitokoto.length; changed(); });
   $("#tags").addEventListener("input",e=>{ st.tags=e.target.value; changed(); });
   $("#showUnsel").addEventListener("change",e=>{ st.showUnsel=e.target.checked; changed(); });
+  $("#split").addEventListener("change",e=>{ st.split=e.target.value; changed(); });
 
   $("#avatar").addEventListener("change",e=>{
     const f = e.target.files && e.target.files[0];
@@ -306,9 +382,11 @@ function bindStaticInputs(){
       hitokoto:"暮らしの身近なところから、政治を考えています。気軽に話せたら嬉しいです。",
       tags:DEFAULT_TAGS,
       showUnsel:false,
+      split:st.split,
       sel:{
         th_diplo:["外交","安全保障"], th_law:["憲法改正"], th_sys:["選挙・投票","政治とカネ・汚職"],
         th_life:["税金・社会保障","物価・賃金"], th_soc:["人権"], th_info:["情報リテラシー"], th_earth:["防災"],
+        distance:["数年追っている"],
         involve:["毎回投票する","国会中継・議事録を見る","署名"],
         sources:["新聞","ネットニュース","国会議事録・白書などの一次資料"],
         post:["情報共有"], debate:["出典があれば歓迎"],
@@ -317,57 +395,47 @@ function bindStaticInputs(){
         follow:["歓迎"], dm:["控えめ"], diff:["対話歓迎"],
         rules:["誹謗中傷NG","デマの拡散NG","出典のない断定は控えてほしい"]
       },
-      other:{ themes:"", distance:"", hobby:"銭湯めぐり", involve:"" },
+      other:{ hobby:"銭湯めぐり" },
       texts:{ recent:"物価高と税の使い道", ask:"夜はあまり返信できません。" }
     };
-    // 「政治との距離」は単一選択
-    st.sel.distance = ["数年追っている"];
     buildForm(); syncStaticInputs(); changed();
   });
   $("#reset").addEventListener("click",()=>{
     if(!confirm("入力内容をすべて消します。よろしいですか？")) return;
-    st = freshState(); avatarImg = null; $("#avatar").value="";
+    const keepSplit = st.split;
+    st = freshState(); st.split = keepSplit; avatarImg = null; $("#avatar").value="";
     buildForm(); syncStaticInputs(); changed();
   });
 
   $("#dl").addEventListener("click", async ()=>{
     await currentRender();
-    const blob = await canvasBlob();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "shuken-jikoshokai.png";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    const n = figs.length;
+    for(let i=0;i<n;i++){
+      downloadBlob(await canvasBlob(figs[i].cv), pageFileName(i,n));
+      if(i<n-1) await sleep(400);
+    }
   });
 
   $("#share").addEventListener("click", async ()=>{
     await currentRender();
-    const blob = await canvasBlob();
-    const file = new File([blob],"shuken-jikoshokai.png",{type:"image/png"});
-    try{
-      await navigator.share({ files:[file], text: tagList().join(" ") });
-    }catch(e){ /* キャンセル時など */ }
-  });
-
-  // 画像をクリップボードへ（Xの投稿欄に貼り付けて添付する用）
-  $("#copy").addEventListener("click", async ()=>{
-    const status = $("#status");
-    try{
-      const blobPromise = (async()=>{ await currentRender(); return canvasBlob(); })();
-      await navigator.clipboard.write([ new ClipboardItem({ "image/png": blobPromise }) ]);
-      status.textContent = "画像をコピーしました。Xの投稿欄で貼り付けてください（Ctrl+V / ⌘V、スマホは長押し）。";
-    }catch(e){
-      status.textContent = "コピーできませんでした。「画像を保存」で保存し、投稿時に添付してください。";
+    const n = figs.length;
+    const files = [];
+    for(let i=0;i<n;i++){
+      files.push(new File([await canvasBlob(figs[i].cv)], pageFileName(i,n), {type:"image/png"}));
     }
+    if(navigator.canShare && !navigator.canShare({files})){
+      setStatus("この端末では、これだけの枚数を一度に共有できませんでした。「すべて保存」で保存し、投稿時に添付してください。");
+      return;
+    }
+    try{
+      await navigator.share({ files, text: tagList().join(" ") });
+    }catch(e){ /* キャンセル時など */ }
   });
 
   $("#x").addEventListener("click",()=>{
     const text = tagList().join(" ");
     window.open("https://x.com/intent/post?text="+encodeURIComponent(text),"_blank","noopener");
   });
-
-  // 画像のコピーに対応するブラウザだけボタンを出す
-  if(navigator.clipboard && typeof window.ClipboardItem === "function") $("#copy").hidden = false;
 
   // 共有（画像付き）に対応する端末だけボタンを出す
   try{
@@ -380,18 +448,14 @@ function tagList(){
   return st.tags.split(/[\s　]+/).filter(Boolean).map(t=>/^[#＃]/.test(t)?t:"#"+t);
 }
 
-function canvasBlob(){
-  return new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("toBlob failed")),"image/png"));
-}
-
 /* ===== 描画 ===== */
 const W = 1200, M = 56, SEC_PAD = 36, GAP = 28, LABEL_W = 240;
+const TOP0 = 236, TOPN = 124, PAD_BOTTOM = 40;
 const FAMILY = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif';
 const C = { bg:"#FBF8F0", ink:"#24332D", green:"#2F5D50", leaf:"#6F8F4E", muted:"#76837C",
             line:"#DDE3D6", card:"#FFFFFF", pen:"#D9502F", soft:"#EEF2E6", pale:"#CFE0C8" };
 const NO_START = "、。，．）」』］｝〉》！？!?)]}・ー";
 
-const canvas = $("#out");
 const measureCtx = document.createElement("canvas").getContext("2d");
 
 function setFont(c, size, weight){ c.font = `${weight||400} ${size}px ${FAMILY}`; }
@@ -488,6 +552,27 @@ function branch(c, x, y){
   c.restore();
 }
 
+/* ヘッダー：1枚目は大きく、2枚目以降は細く */
+function paintHeaderBig(c, n){
+  c.fillStyle = C.green; c.fillRect(0,0,W,190);
+  c.fillStyle = "#3d7060"; c.fillRect(0,190,W,10);
+  branch(c, 790, 128);
+  c.textBaseline = "alphabetic"; c.textAlign = "left";
+  c.fillStyle = C.pale; setFont(c,32,700); c.fillText("政治に関心がある人の", M+4, 78);
+  c.fillStyle = "#fff"; setFont(c,72,800); c.fillText("自己紹介シート", M, 158);
+  if(n>1){
+    c.textBaseline = "middle"; c.textAlign = "right";
+    c.fillStyle = C.pale; setFont(c,30,800); c.fillText(`1/${n}`, W-M, 34);
+  }
+}
+function paintHeaderSlim(c, idx, n){
+  c.fillStyle = C.green; c.fillRect(0,0,W,86);
+  c.fillStyle = "#3d7060"; c.fillRect(0,86,W,10);
+  c.textBaseline = "middle"; c.textAlign = "left";
+  c.fillStyle = "#fff"; setFont(c,34,800); c.fillText("政治に関心がある人の自己紹介シート", M, 44);
+  c.textAlign = "right"; c.fillStyle = C.pale; setFont(c,34,800); c.fillText(`${idx+1}/${n}`, W-M, 44);
+}
+
 function placeItems(m, items, maxW){
   const PADX = 26, GX = 24, RH = 66;
   setFont(m,30,700);
@@ -502,19 +587,10 @@ function placeItems(m, items, maxW){
   return { out, h:(row+1)*RH, RH };
 }
 
-function buildBlocks(m){
-  const blocks = [];
+/* 分割の単位（プロフィールと各セクション） */
+function buildUnits(m){
+  const units = [];
   const innerW = W - 2*M - 2*SEC_PAD;
-
-  /* ヘッダー */
-  blocks.push({ h:200, paint:(c,y)=>{
-    c.fillStyle = C.green; c.fillRect(0,y,W,190);
-    c.fillStyle = "#3d7060"; c.fillRect(0,y+190,W,10);
-    branch(c, 790, y+128);
-    c.textBaseline = "alphabetic"; c.textAlign = "left";
-    c.fillStyle = C.pale; setFont(c,32,700); c.fillText("政治に関心がある人の", M+4, y+78);
-    c.fillStyle = "#fff"; setFont(c,72,800); c.fillText("自己紹介シート", M, y+158);
-  }});
 
   /* プロフィール */
   {
@@ -523,7 +599,7 @@ function buildBlocks(m){
     const hl = st.hitokoto.trim() ? wrap(m, st.hitokoto.trim(), textW) : [];
     const textH = 72 + (hl.length ? hl.length*42 + 6 : 0);
     const h = Math.max(AV + 72, textH + 72);
-    blocks.push({ h, paint:(c,y)=>{
+    units.push({ h, paint:(c,y)=>{
       rr(c,M,y,W-2*M,h,28); c.fillStyle=C.card; c.fill(); c.strokeStyle=C.line; c.lineWidth=2; c.stroke();
       const cx = M+SEC_PAD+AV/2, cy = y+h/2;
       c.save();
@@ -573,16 +649,33 @@ function buildBlocks(m){
     }
     if(!rows.length && !lines.length) continue;
 
+    // 大きいセクションは行の区切りで分け、2つ目以降には「（続き）」を付ける
+    const CHUNK = st.split === "none" ? Infinity : 560;
+    const allLines = lines;
+    const chunks = []; let curRows = [], curH = 0;
+    for(const r of rows){
+      const rh = r.pl.h + 10;
+      if(curRows.length && curH + rh > CHUNK){ chunks.push(curRows); curRows = []; curH = 0; }
+      curRows.push(r); curH += rh;
+    }
+    chunks.push(curRows);
+
+    chunks.forEach((chRows, ci)=>{
+    const rows = chRows;
+    const lines = (ci === chunks.length-1) ? allLines : [];
+    if(!rows.length && !lines.length) return;
+    const title = ci ? sec.title + "（続き）" : sec.title;
+
     let h = 28 + 62;
     for(const r of rows){ h += r.pl.h + 10; }
     if(lines.length) h += 8 + lines.length*42;
     h += 14;
 
-    blocks.push({ h, paint:(c,y)=>{
+    units.push({ h, paint:(c,y)=>{
       rr(c,M,y,W-2*M,h,28); c.fillStyle=C.card; c.fill(); c.strokeStyle=C.line; c.lineWidth=2; c.stroke();
       leaf(c,M+SEC_PAD,y+50,34,-0.5,C.leaf);
       c.textBaseline="middle"; c.textAlign="left"; c.fillStyle=C.green; setFont(c,34,800);
-      c.fillText(sec.title, M+SEC_PAD+46, y+46);
+      c.fillText(title, M+SEC_PAD+46, y+46);
       let yy = y + 28 + 62;
       for(const r of rows){
         if(r.label){
@@ -604,54 +697,89 @@ function buildBlocks(m){
         lines.forEach((ln,i)=>c.fillText(ln, M+SEC_PAD, yy+8+21+i*42));
       }
     }});
+    });
   }
+  return units;
+}
 
-  return blocks;
+/* ハッシュタグ帯（最後のセクションと同じ画像に載せる） */
+function buildFooter(m){
+  const tags = tagList();
+  if(!tags.length) return null;
+  setFont(m,36,800);
+  const maxW = W - 2*M, lines = []; let cur = "";
+  for(const t of tags){
+    const next = cur ? cur+"  "+t : t;
+    if(m.measureText(next).width > maxW && cur){ lines.push(cur); cur = t; } else cur = next;
+  }
+  lines.push(cur);
+  const h = 36 + lines.length*56 + 30;
+  return { h, paint:(c,y)=>{
+    c.fillStyle = C.green; c.fillRect(0,y,W,h);
+    c.textBaseline="middle"; c.textAlign="left"; c.fillStyle="#fff"; setFont(c,36,800);
+    lines.forEach((ln,i)=>c.fillText(ln, M, y+36+28+i*56));
+  }};
+}
+
+/* ページ分割 */
+function pageHeight(list, idx){
+  let h = idx===0 ? TOP0 : TOPN;
+  list.forEach((u,i)=>{ h += u.h + (i ? GAP : 0); });
+  const last = list[list.length-1];
+  return h + (last && last.flush ? 0 : PAD_BOTTOM);
+}
+function pack(units, Hmax){
+  const pages = [[]];
+  for(const u of units){
+    const cur = pages[pages.length-1];
+    if(cur.length && pageHeight(cur.concat(u), pages.length-1) > Hmax){
+      pages.push([u]);
+    }else cur.push(u);
+  }
+  return pages;
+}
+function splitPages(units, mode){
+  if(mode === "none") return [units];
+  let Hmax = mode === "square" ? 1200 : 1500;
+  let pages = pack(units, Hmax);
+  while(pages.length > MAX_PAGES && Hmax < 9000){ Hmax += 100; pages = pack(units, Hmax); }
+  const n = pages.length;
+  if(n > 1){
+    // 枚数は変えずに、各画像の高さができるだけ揃う最小の高さを探す
+    let lo = 500, hi = Hmax;
+    while(lo < hi){
+      const mid = (lo + hi) >> 1;
+      if(pack(units, mid).length <= n) hi = mid; else lo = mid + 1;
+    }
+    pages = pack(units, hi);
+  }
+  return pages;
 }
 
 function buildLayout(m){
-  const blocks = buildBlocks(m);
-  let y = 0; const placed = [];
-  blocks.forEach((b,i)=>{
-    if(i===1) y += 8;            // ヘッダー直下の余白
-    placed.push({b,y}); y += b.h + (i===0 ? 28 : GAP);
-  });
-  y -= GAP;
-
-  // フッター（ハッシュタグ）
-  const tags = tagList();
-  let footer = null;
-  if(tags.length){
-    setFont(m,36,800);
-    const maxW = W - 2*M, lines = []; let cur = "";
-    for(const t of tags){
-      const next = cur ? cur+"  "+t : t;
-      if(m.measureText(next).width > maxW && cur){ lines.push(cur); cur = t; } else cur = next;
-    }
-    lines.push(cur);
-    const fh = 36 + lines.length*56 + 30;
-    footer = { y: y + 40, h: fh, lines };
-    y = footer.y + fh;
-  }else{
-    y += 40;
+  const units = buildUnits(m);
+  const footer = buildFooter(m);
+  if(footer){
+    const last = units.pop();
+    units.push({ h:last.h + 40 + footer.h, flush:true,
+      paint:(c,y)=>{ last.paint(c,y); footer.paint(c,y+last.h+40); } });
   }
-  return { H:y, placed, footer };
+  const pages = splitPages(units, st.split).map((list,idx)=>({
+    units:list, top: idx===0 ? TOP0 : TOPN, H: pageHeight(list, idx)
+  }));
+  return { pages };
 }
 
-function paintAll(c, lay){
-  c.fillStyle = C.bg; c.fillRect(0,0,W,lay.H);
-  lay.placed.forEach(p=>p.b.paint(c,p.y));
-  if(lay.footer){
-    const f = lay.footer;
-    c.fillStyle = C.green; c.fillRect(0,f.y,W,f.h);
-    c.textBaseline="middle"; c.textAlign="left"; c.fillStyle="#fff"; setFont(c,36,800);
-    f.lines.forEach((ln,i)=>c.fillText(ln, M, f.y+36+28+i*56));
-  }
+function paintPage(c, page, idx, n){
+  c.fillStyle = C.bg; c.fillRect(0,0,W,page.H);
+  if(idx === 0) paintHeaderBig(c, n); else paintHeaderSlim(c, idx, n);
+  let y = page.top;
+  page.units.forEach((u,i)=>{ if(i) y += GAP; u.paint(c,y); y += u.h; });
 }
 
 /* フォントの読み込みを待ってから描く */
 function allText(){
-  let s = "政治に関心がある人の自己紹介シート表示名その他：#" + st.name + st.hitokoto + st.tags;
+  let s = "政治に関心がある人の自己紹介シート表示名その他：0123456789/#" + st.name + st.hitokoto + st.tags;
   for(const sec of MODEL){
     s += sec.title;
     for(const r of sec.rows){ s += (r.label||"") + r.opts.join(""); }
@@ -675,8 +803,13 @@ async function render(){
   }catch(e){}
   if(my !== token) return;
   const lay = buildLayout(measureCtx);
-  canvas.width = W; canvas.height = lay.H;
-  paintAll(canvas.getContext("2d"), lay);
+  const n = lay.pages.length;
+  ensurePages(n);
+  lay.pages.forEach((pg,i)=>{
+    const cv = figs[i].cv;
+    cv.width = W; cv.height = pg.H;
+    paintPage(cv.getContext("2d"), pg, i, n);
+  });
 }
 
 function changed(){ save(); scheduleRender(); }
